@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.sqlite3
+*.db
+data/
+.pytest_cache/
+.idea/
+.vscode/
+*.egg-info/
+dist/
+build/
+service-account*.json
