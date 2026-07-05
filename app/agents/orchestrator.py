@@ -13,11 +13,24 @@ from ..tools import chat as chat_tools
 from ..tools import memory_tools
 from ..tools import scheduler as scheduler_tools
 from ..tools import test_runner
+from ..tools import tmid as tmid_tools
+from ..tools import workspace
 from .prompt_loader import load_prompt
 
 _memory = [
     FunctionTool(memory_tools.recall_lessons),
     FunctionTool(memory_tools.record_lesson),
+]
+
+_repo_read = [
+    FunctionTool(workspace.read_repo_file),
+    FunctionTool(workspace.list_repo_files),
+    FunctionTool(workspace.search_repo_code),
+]
+
+_tmid = [
+    FunctionTool(tmid_tools.build_tmid_index),
+    FunctionTool(tmid_tools.find_test_by_tmid),
 ]
 
 test_designer = LlmAgent(
@@ -38,6 +51,12 @@ aqa_codegen = LlmAgent(
     instruction=load_prompt("aqa_codegen"),
     tools=[
         *_memory,
+        *_repo_read,
+        FunctionTool(workspace.get_project_rules),
+        FunctionTool(workspace.write_repo_file),
+        FunctionTool(workspace.git_status),
+        FunctionTool(workspace.git_create_branch_commit_push),
+        FunctionTool(tmid_tools.find_test_by_tmid),
         FunctionTool(test_runner.run_tests),
         *enabled_toolsets("tms", "gitlab"),
     ],
@@ -48,7 +67,7 @@ coverage_analyst = LlmAgent(
     model=settings.model_pro,
     description="Анализирует покрытие блока автотестами и сверяет ТМС с кодом.",
     instruction=load_prompt("coverage_analyst"),
-    tools=[*_memory, *enabled_toolsets("tms", "gitlab")],
+    tools=[*_memory, *_repo_read, *_tmid, *enabled_toolsets("tms", "gitlab")],
 )
 
 consistency_checker = LlmAgent(
@@ -56,7 +75,7 @@ consistency_checker = LlmAgent(
     model=settings.model_pro,
     description="Проверяет соответствие описания кейса в ТМС коду автотеста.",
     instruction=load_prompt("consistency_checker"),
-    tools=[*_memory, *enabled_toolsets("tms", "gitlab")],
+    tools=[*_memory, *_repo_read, *_tmid, *enabled_toolsets("tms", "gitlab")],
 )
 
 task_manager = LlmAgent(
