@@ -14,7 +14,7 @@ from pathlib import Path
 
 from ..config import settings
 
-RULES_PATH = os.getenv("QA_AGENT_RULES_PATH", "rules/ai-review.md")
+RULES_PATH = os.getenv("QA_AGENT_RULES_PATH", "promtV2/general.txt")
 
 
 class WorkspaceError(Exception):
@@ -32,7 +32,7 @@ def _resolve(rel_path: str) -> Path:
 def get_project_rules() -> dict:
     """Прочитать правила проекта (правила AI-ревью) из репозитория автотестов.
 
-    Файл задаётся переменной QA_AGENT_RULES_PATH (по умолчанию rules/ai-review.md).
+    Файл задаётся переменной QA_AGENT_RULES_PATH (по умолчанию promtV2/general.txt).
     Вызывай ПЕРЕД генерацией кода — правила обязательны к соблюдению.
     """
     try:
